@@ -1,0 +1,239 @@
+Smart Society Security Management System
+
+---
+
+ 1) Roles & Permissions (RBAC)
+
+ Resident
+
+   Submit onboarding Proof Form (KYC-like) to get activated.
+   Manage household profile; add frequent visitors; generate PINs.
+   Receive visitor requests; approve/deny; view visit history.
+ Security Guard
+
+   Create gate entry request (name, phone, house no.); capture photo.
+   Check PINs; confirm entry on approval; mark Exit.
+ Admin (Society Secretary)
+
+   Verify residents (review proofs) and activate/suspend accounts.
+   Add/remove security guards; assign gates/shifts.
+   Monitor real-time gate activity; search/export logs & reports.
+   Configure policies (PIN expiry, photo requirement, SLA for approvals, privacy).
+ System
+
+   Enforces policies, sends notifications, maintains audit logs.
+
+---
+
+ 2) Resident Proof Submission (Expanded)
+
+ 2.1 Proof Form (KYC-like)
+
+ Identity: Full name, photo, mobile (OTP), email (OTP).
+ Residency Type: Owner / Tenant.
+ Unit Details: Tower, flat/house no., parking slot(s).
+ Ownership/Tenancy Proof:
+
+   Owner: Sale deed / allotment letter / maintenance bill (PDF/JPG).
+   Tenant: Registered rent agreement + owner consent letter (PDF/JPG).
+ Address Proof: Aadhaar/Passport/Driving License (masked upload allowed).
+ Emergency Contacts: 1–2 persons, phone numbers.
+ Optional: Previous society NOC, vehicle RC.
+ Consent & Policies: Accept T&Cs, privacy, image capture consent.
+ Digital Signature: Checkbox + typed name + timestamp.
+
+> Files stored with immutable metadata (hash, uploader id, timestamp, IP).
+> All PII fields encrypted at rest; files stored in a separate, access-controlled bucket.
+
+ 2.2 Verification States (Resident Lifecycle)
+
+ `DRAFT` → `SUBMITTED` → `UNDER_REVIEW` → `APPROVED` | `REJECTED` → `APPEAL` (optional) → `APPROVED`
+ Transitions logged with who/when/why; REJECTED includes granular reasons (e.g., “Agreement expired”, “Blurry ID”).
+
+ 2.3 SLAs & Auto-Reminders
+
+ SLA: e.g., Admin review within 48h.
+ Auto nudges: “Docs missing”, “Agreement expiring in 30 days.”
+
+---
+
+ 3) Admin Panel (Expanded)
+
+ 3.1 Navigation
+
+ Dashboard (live):
+
+   Currently inside: total visitors; exits pending; approval queue count; alerts.
+   Gate feed: latest 20 entries with photo thumbnails & status.
+   Quick actions: Verify Residents, Add Guard, Export Logs.
+ Verification Queue:
+
+   Filter: All / New / Under Review / Rejected / Expiring.
+   Split view: left list, right detail pane (documents, metadata, comparison view).
+   Actions: Approve, Reject (with template reason), Request More Info, Escalate.
+ Users
+
+   Residents: search by Tower/Flat; status; suspension; resend activation email/SMS.
+   Guards: assign gate(s) & shifts; suspend; reset PIN pad device; reissue credentials.
+ Visitors & Logs
+
+   Query by date range/house/visitor/guard; export CSV/PDF; analytics (peak hours, avg dwell time).
+ Policies
+
+   PIN validity (e.g., 90 days), photo requirement (always/new only), idle timeout, OTP settings, data-retention.
+ Audit
+
+   Every admin action recorded (who/what/when/from where); immutable trail.
+
+---
+
+ 4) Core Workflows (Stepwise)
+
+ 4.1 Resident Onboarding & Verification
+
+1. Resident registers → submits Proof Form + files.
+2. Status becomes SUBMITTED → Admin UNDER_REVIEW queue.
+3. Admin validates → APPROVED (account activated) or REJECTED (reasoned); optional APPEAL path.
+4. On APPROVED: household profile live; can add frequent visitors & generate PINs.
+
+ 4.2 Visitor Entry (Standard)
+
+1. Visitor arrives → Guard collects Name + Phone + House No.; captures Photo (if required).
+2. System sends approval request to the target resident (push/SMS).
+3. Resident Approves/Denies.
+
+    Approve → Guard Confirms Entry → `Visit.start_time` stamped.
+    Deny → Guard Declines; no entry.
+4. On exit → Guard taps Exit → `Visit.end_time` stamped.
+
+ 4.3 Frequent Visitor (PIN)
+
+1. Resident creates PIN for a person (maid, milkman): name, photo (optional), valid_from–to, allowed days/times.
+2. At gate → Visitor shares PIN (+ optional phone).
+3. Guard validates PIN in system; if valid + within window → Entry Confirmed (no resident approval needed).
+4. Exit recorded the same way.
+
+ 4.4 Urgent/Offline Mode
+
+ If network down: Guard app stores local queue (entry intents with photos) and syncs when online; each carries an offline flag in logs.
+
+---
+
+ 5) Data Model (Essential Tables/Fields)
+
+ users(id, role[RESIDENT|GUARD|ADMIN], name, phone, email, password_hash, status, created_at)
+ residents(user_id FK, tower, flat_no, type[OWNER|TENANT], status[states above])
+ resident_proofs(resident_id FK, doc_type, file_url, file_hash, verified_by, status, reason, created_at)
+ frequent_visitors(id, resident_id FK, name, phone, photo_url, note)
+ pins(id, frequent_visitor_id FK, pin_hash, valid_from, valid_to, allowed_days, allowed_time_range, status)
+ visits(id, visitor_name, phone, target_resident_id FK, guard_in_id FK, guard_out_id FK, method[APPROVAL|PIN], photo_url, start_time, end_time, status)
+ approvals(visit_id FK, resident_id FK, decision[APPROVE|DENY], decided_at, channel[APP|SMS|CALLBACK], reason)
+ audit_logs(id, actor_user_id, action, entity, entity_id, meta_json, ip, ts)
+ policies(key, value_json, updated_by, updated_at)
+
+---
+
+ 6) API Surface (Illustrative)
+
+ Auth: `POST /auth/login`, `POST /auth/otp`
+ Residents: `POST /residents/proofs`, `GET /residents/{id}`, `PATCH /residents/{id}/status`
+ Admin Verification: `GET /admin/verification?status=UNDER_REVIEW`, `POST /admin/verification/{residentId}/approve`, `/reject`
+ Guards: `POST /gate/visit` (create request), `POST /gate/visit/{id}/photo`, `POST /gate/visit/{id}/confirm-entry`, `POST /gate/visit/{id}/exit`
+ Approvals: `POST /approvals/{visitId}` (resident decision)
+ PINs: `POST /pins`, `GET /pins/{id}`, `POST /pins/{id}/revoke`, `POST /gate/pin/validate`
+ Logs/Reports: `GET /reports/visits?from=&to=&flat=`, `GET /audit?actor=&action=`
+
+---
+
+ 7) Notifications
+
+ Channels: Push (web/app), SMS, Email.
+ Templates:
+
+   Resident: “Visitor {name} at Gate for {tower/flat}. Approve/Deny.”
+   Admin: “New resident submission awaiting review.”
+   Guard: “Approval received for Visit {id}.”
+ Policy-bound retry & escalation (e.g., auto-call fallback if no response in X minutes).
+
+---
+
+ 8) Security & Compliance
+
+ JWT + RBAC; passwords bcrypt; PII fields encrypted-at-rest (e.g., MySQL TDE or app-level AES).
+ Signed URLs for document access with short TTL.
+ Field-level masking (show last 4 digits only where needed).
+ Tamper-evident audit logs (hash chain or write-ahead append store).
+ Data retention policy configurable in Admin → Policies.
+
+---
+
+ 9) PlantUML Snippets (for Auto Diagrams)
+
+ 9.1 Resident Verification Flow
+
+```plantuml
+@startuml
+actor Resident
+actor Admin
+rectangle System {
+  Resident -> System: Submit Proof Form + Docs
+  System -> Admin: Queue item: UNDER_REVIEW
+  Admin -> System: Approve/Reject/Request Info
+  System -> Resident: Status update (APPROVED/REJECTED)
+  System -> System: Activate resident on APPROVED
+}
+@enduml
+```
+
+ 9.2 Visitor Entry (Standard Approval)
+
+```plantuml
+@startuml
+actor Visitor
+actor Guard
+actor Resident
+rectangle System {
+  Visitor -> Guard: Name, Phone, House No.
+  Guard -> System: Create Visit + Photo
+  System -> Resident: Approval request (push/SMS)
+  Resident -> System: Approve/Deny
+  System -> Guard: Decision
+  Guard -> System: Confirm Entry (on Approve)
+  Guard -> System: Exit (on leave)
+}
+@enduml
+```
+
+ 9.3 PIN Validation (Frequent Visitor)
+
+```plantuml
+@startuml
+actor Guard
+rectangle System {
+  Guard -> System: Validate PIN
+  System -> Guard: VALID/INVALID + rules (time/day)
+  Guard -> System: Confirm Entry / Deny
+}
+@enduml
+```
+
+---
+
+ 10) Admin Dashboard KPIs & Widgets
+
+ Top Row Cards: Visitors today, Inside now, Exits pending, Approvals pending, Rejections today.
+ Live Table: last N gate events (photo, visitor, house, guard, status).
+ Charts: hourly entry histogram, dwell time distribution, top frequent visitors.
+ Queues: Verification queue, Expiring agreements, Suspended users.
+ Quick Filters: Tower, flat, guard, date; export buttons (CSV/PDF).
+
+---
+
+ 11) Edge Cases & Policies
+
+ No response from resident: configurable fallback (auto-deny after X mins or call escalation).
+ Mismatched PIN attempts: lockout after N failures; alert Admin.
+ Photo mandatory: for first-time visitors; toggle in Policies.
+ Tenant agreement expiry: auto-suspend after grace period; notify resident & admin.
+
+---

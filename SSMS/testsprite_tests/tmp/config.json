@@ -1,0 +1,15 @@
+{
+  "status": "commited",
+  "type": "frontend",
+  "scope": "codebase",
+  "localEndpoint": "http://localhost:3000",
+  "executionArgs": {
+    "projectName": "SSMS",
+    "projectPath": "C:\\Users\\drdig\\OneDrive\\Documents\\Suraksha Smart Society Security Management System\\SSMS",
+    "testIds": [],
+    "additionalInstruction": "",
+    "envs": {
+      "API_KEY": "sk-user-mPDLKLukTfDDAZ4sDW_luxb4n4ofHJ8ODDPHfrlExy9yDPsqH9LzRwrtQpDoV217eH7IBxvMZcdeq6F4CoF_AH85hpKj-VLj74dGFRIq2E46Au1Ydh4hewtSo66NzJ-5SUs"
+    }
+  }
+}

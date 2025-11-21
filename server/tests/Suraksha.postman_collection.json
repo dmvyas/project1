@@ -1,0 +1,53 @@
+{
+  "info": {
+    "name": "Suraksha API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth - Register",
+      "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "url": {"raw":"{{baseUrl}}/api/auth/register","host":["{{baseUrl}}"],"path":["api","auth","register"]}, "body": {"mode":"raw","raw":"{\n  \"username\": \"resident1\",\n  \"password\": \"pass1234\",\n  \"role\": \"resident\"\n}"} }
+    },
+    {
+      "name": "Auth - Login",
+      "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "url": {"raw":"{{baseUrl}}/api/auth/login","host":["{{baseUrl}}"],"path":["api","auth","login"]}, "body": {"mode":"raw","raw":"{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"} }
+    },
+    {
+      "name": "Admin - Metrics",
+      "request": { "method": "GET", "header": [{"key":"Authorization","value":"Bearer {{token}}"}], "url": {"raw":"{{baseUrl}}/api/admin/metrics","host":["{{baseUrl}}"],"path":["api","admin","metrics"]} }
+    },
+    {
+      "name": "Visitors - Create",
+      "request": { "method": "POST", "header": [{"key":"Authorization","value":"Bearer {{token}}"}], "url": {"raw":"{{baseUrl}}/api/visitors","host":["{{baseUrl}}"],"path":["api","visitors"]} }
+    },
+    {
+      "name": "Visitors - List",
+      "request": { "method": "GET", "header": [{"key":"Authorization","value":"Bearer {{token}}"}], "url": {"raw":"{{baseUrl}}/api/visitors?page=1&limit=10","host":["{{baseUrl}}"],"path":["api","visitors"],"query":[{"key":"page","value":"1"},{"key":"limit","value":"10"}]} }
+    },
+    {
+      "name": "Visitors - Approve",
+      "request": { "method": "POST", "header": [{"key":"Authorization","value":"Bearer {{token}}"}], "url": {"raw":"{{baseUrl}}/api/visitors/:id/approve","host":["{{baseUrl}}"],"path":["api","visitors",":id","approve"]} }
+    },
+    {
+      "name": "Guards - Checkin",
+      "request": { "method": "POST", "header": [{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}], "url": {"raw":"{{baseUrl}}/api/guards/checkin","host":["{{baseUrl}}"],"path":["api","guards","checkin"]}, "body": {"mode":"raw","raw":"{\n  \"visitorId\": \"<id>\"\n}"} }
+    },
+    {
+      "name": "Guards - Exit",
+      "request": { "method": "POST", "header": [{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}], "url": {"raw":"{{baseUrl}}/api/guards/exit","host":["{{baseUrl}}"],"path":["api","guards","exit"]}, "body": {"mode":"raw","raw":"{\n  \"visitorId\": \"<id>\"\n}"} }
+    },
+    {
+      "name": "Residents - Save PIN",
+      "request": { "method": "POST", "header": [{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}], "url": {"raw":"{{baseUrl}}/api/residents/pin","host":["{{baseUrl}}"],"path":["api","residents","pin"]}, "body": {"mode":"raw","raw":"{\n  \"code\": \"1234\"\n}"} }
+    },
+    {
+      "name": "Admin - Reports",
+      "request": { "method": "GET", "header": [{"key":"Authorization","value":"Bearer {{token}}"}], "url": {"raw":"{{baseUrl}}/api/admin/reports?page=1&limit=10","host":["{{baseUrl}}"],"path":["api","admin","reports"],"query":[{"key":"page","value":"1"},{"key":"limit","value":"10"}]} }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "token", "value": "" }
+  ]
+}
+

@@ -1,0 +1,554 @@
+[
+  {
+    "id": "TC001",
+    "title": "Resident Onboarding - Successful Submission",
+    "description": "Verify that a resident can successfully submit the onboarding form with all mandatory fields, including document uploads and a digital signature.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to resident onboarding form."
+      },
+      {
+        "type": "action",
+        "description": "Fill all mandatory fields correctly."
+      },
+      {
+        "type": "action",
+        "description": "Upload all required proof documents in acceptable formats."
+      },
+      {
+        "type": "action",
+        "description": "Provide a valid digital signature."
+      },
+      {
+        "type": "action",
+        "description": "Submit the onboarding form."
+      },
+      {
+        "type": "assertion",
+        "description": "Form submission is accepted and confirmation message is displayed."
+      },
+      {
+        "type": "assertion",
+        "description": "Uploaded documents and data are retained correctly."
+      }
+    ]
+  },
+  {
+    "id": "TC002",
+    "title": "Resident Onboarding - Mandatory Field Validation",
+    "description": "Verify form validation prevents submission when mandatory fields or documents are missing, or digital signature is not provided.",
+    "category": "error handling",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to resident onboarding form."
+      },
+      {
+        "type": "action",
+        "description": "Leave one or more mandatory fields empty."
+      },
+      {
+        "type": "action",
+        "description": "Attempt to submit the form without uploading documents or digital signature."
+      },
+      {
+        "type": "assertion",
+        "description": "Form submission is blocked with validation errors for each missing or invalid input."
+      }
+    ]
+  },
+  {
+    "id": "TC003",
+    "title": "Admin Approval Workflow for Resident Onboarding",
+    "description": "Verify admin can review pending resident onboarding requests, view submitted proofs and metadata, and approve or reject with reasons logged.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Login as admin and access the verification queue."
+      },
+      {
+        "type": "action",
+        "description": "Filter queue by pending status."
+      },
+      {
+        "type": "action",
+        "description": "Select a resident onboarding request to review."
+      },
+      {
+        "type": "assertion",
+        "description": "All submitted documents and metadata are correctly displayed in split view."
+      },
+      {
+        "type": "action",
+        "description": "Approve the request."
+      },
+      {
+        "type": "assertion",
+        "description": "Resident account is activated and logs entry with timestamp and admin ID."
+      },
+      {
+        "type": "action",
+        "description": "Reject a request with a reason provided."
+      },
+      {
+        "type": "assertion",
+        "description": "Rejection reason and timestamp are logged with immutable audit entry."
+      }
+    ]
+  },
+  {
+    "id": "TC004",
+    "title": "Visitor Entry Standard Flow - Successful Resident Approval",
+    "description": "Verify a visitor can be registered by guard, the resident receives notification and approves, and the guard confirms visitor entry with exit recorded properly.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Login as guard and register visitor with photo and info."
+      },
+      {
+        "type": "assertion",
+        "description": "Resident receives approval request notification via push or SMS."
+      },
+      {
+        "type": "action",
+        "description": "Resident approves the visitor request within SLA."
+      },
+      {
+        "type": "assertion",
+        "description": "Approval status is updated and reflected to guard."
+      },
+      {
+        "type": "action",
+        "description": "Guard confirms visitor entry on gate."
+      },
+      {
+        "type": "assertion",
+        "description": "Entry is recorded and stored in audit logs."
+      },
+      {
+        "type": "action",
+        "description": "Guard records visitor exit."
+      },
+      {
+        "type": "assertion",
+        "description": "Exit timestamp is logged correctly and audit trail updated."
+      }
+    ]
+  },
+  {
+    "id": "TC005",
+    "title": "Visitor Entry - Resident Denies Request",
+    "description": "Verify visitor entry request denial by resident is correctly reflected to guard, preventing visitor entry.",
+    "category": "error handling",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Guard registers visitor and system sends approval request to resident."
+      },
+      {
+        "type": "action",
+        "description": "Resident denies the visitor request."
+      },
+      {
+        "type": "assertion",
+        "description": "Guard receives denial notification promptly."
+      },
+      {
+        "type": "action",
+        "description": "Guard attempts to confirm visitor entry."
+      },
+      {
+        "type": "assertion",
+        "description": "System blocks entry confirmation and logs the denied status."
+      }
+    ]
+  },
+  {
+    "id": "TC006",
+    "title": "Frequent Visitor PIN Creation and Validation - Valid PIN Entry",
+    "description": "Verify resident can create frequent visitor PIN with allowed schedules and guard can validate and confirm visitor entry using PIN within policy constraints.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Resident creates frequent visitor PIN with expiry date, allowed days, and time windows."
+      },
+      {
+        "type": "action",
+        "description": "Guard validates PIN at gate within allowed time window."
+      },
+      {
+        "type": "assertion",
+        "description": "PIN validation succeeds and visitor entry is confirmed without resident approval."
+      },
+      {
+        "type": "action",
+        "description": "Guard records visitor exit."
+      },
+      {
+        "type": "assertion",
+        "description": "Exit is stored and audit logs updated."
+      }
+    ]
+  },
+  {
+    "id": "TC007",
+    "title": "Frequent Visitor PIN Validation - Expired or Invalid PIN",
+    "description": "Verify system rejects PIN validations when PIN is expired, outside allowed schedule, or invalid and tracks invalid attempts with lockout after threshold.",
+    "category": "error handling",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Guard attempts to validate PIN that is expired."
+      },
+      {
+        "type": "assertion",
+        "description": "Validation fails with expiry error message."
+      },
+      {
+        "type": "action",
+        "description": "Guard attempts PIN validation outside allowed days or time window."
+      },
+      {
+        "type": "assertion",
+        "description": "Validation fails and system denies entry."
+      },
+      {
+        "type": "action",
+        "description": "Guard repeatedly attempts invalid PINs up to lockout threshold."
+      },
+      {
+        "type": "assertion",
+        "description": "PIN lockout is enforced and further attempts are blocked."
+      }
+    ]
+  },
+  {
+    "id": "TC008",
+    "title": "Admin Dashboard Real-time Metrics and Filters",
+    "description": "Verify admin dashboard shows accurate real-time gate activity, verification queues, user management data, and supports filtering and export of logs and reports.",
+    "category": "functional",
+    "priority": "Medium",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Login as admin and load dashboard."
+      },
+      {
+        "type": "assertion",
+        "description": "Real-time gate activity metrics are displayed correctly."
+      },
+      {
+        "type": "action",
+        "description": "Apply filters on verification queue by status and dates."
+      },
+      {
+        "type": "assertion",
+        "description": "Filtered data reflects correct entries as expected."
+      },
+      {
+        "type": "action",
+        "description": "Export logs and audit reports."
+      },
+      {
+        "type": "assertion",
+        "description": "Exported files contain accurate and complete data."
+      }
+    ]
+  },
+  {
+    "id": "TC009",
+    "title": "Offline Mode for Guard Operations and Data Sync",
+    "description": "Verify guards can register visitor entries while offline, with local queue storing photo attachments and timestamps, syncing reliably when network is restored with correct offline flags.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Simulate guard app going offline."
+      },
+      {
+        "type": "action",
+        "description": "Register visitor entry including photo capture."
+      },
+      {
+        "type": "assertion",
+        "description": "Entry data is stored locally with offline flag and timestamps preserved."
+      },
+      {
+        "type": "action",
+        "description": "Restore network connectivity."
+      },
+      {
+        "type": "assertion",
+        "description": "Local queue syncs data to server without loss."
+      },
+      {
+        "type": "assertion",
+        "description": "Offline flags are cleared and audit logs updated with proper metadata."
+      }
+    ]
+  },
+  {
+    "id": "TC010",
+    "title": "Notification System Retry and Escalation Logic",
+    "description": "Verify notifications (push, SMS, email) are sent reliably with retry attempts and escalation triggers as per policy when no resident response is received for visitor approvals.",
+    "category": "functional",
+    "priority": "Medium",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Trigger a visitor approval notification to resident."
+      },
+      {
+        "type": "assertion",
+        "description": "Notification is sent via primary channel."
+      },
+      {
+        "type": "action",
+        "description": "Simulate no response from resident within SLA."
+      },
+      {
+        "type": "assertion",
+        "description": "Retry notifications are sent at configured intervals."
+      },
+      {
+        "type": "assertion",
+        "description": "After retries fail, escalation notification is sent to configured contacts."
+      }
+    ]
+  },
+  {
+    "id": "TC011",
+    "title": "Security - JWT Authentication and Role-Based Access Control",
+    "description": "Verify all routes are protected by JWT authentication and role-based access controls for Residents, Guards, and Admins, preventing unauthorized access.",
+    "category": "security",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Attempt access to resident, guard, and admin routes without authentication."
+      },
+      {
+        "type": "assertion",
+        "description": "Access is denied and redirect to login occurs."
+      },
+      {
+        "type": "action",
+        "description": "Login as each user role and attempt to access routes reserved for other roles."
+      },
+      {
+        "type": "assertion",
+        "description": "Access is denied with appropriate error or redirect."
+      },
+      {
+        "type": "action",
+        "description": "Login as each role and access permitted routes."
+      },
+      {
+        "type": "assertion",
+        "description": "Access is granted and UI elements are rendered accordingly."
+      }
+    ]
+  },
+  {
+    "id": "TC012",
+    "title": "Data Encryption and Tamper-Evident Audit Logs",
+    "description": "Verify Personally Identifiable Information (PII) is encrypted at rest and in transit and audit logs are tamper-evident with secure metadata capturing who, what, and when.",
+    "category": "security",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Create residents and visitors with PII data."
+      },
+      {
+        "type": "assertion",
+        "description": "PII is stored encrypted in database (verified via DB inspection tools)."
+      },
+      {
+        "type": "action",
+        "description": "Monitor HTTP requests for encryption via HTTPS and JWT usage."
+      },
+      {
+        "type": "assertion",
+        "description": "Data transmitted is encrypted."
+      },
+      {
+        "type": "action",
+        "description": "Perform admin, resident, and guard actions triggering audit logs."
+      },
+      {
+        "type": "assertion",
+        "description": "Audit logs contain immutable records with secure metadata (timestamps, user ids, action type)."
+      },
+      {
+        "type": "action",
+        "description": "Attempt unauthorized modification of audit logs."
+      },
+      {
+        "type": "assertion",
+        "description": "Tampering is detectable or prevented by system."
+      }
+    ]
+  },
+  {
+    "id": "TC013",
+    "title": "Visitor Photo Capture and Upload Validation",
+    "description": "Verify visitor photo capture functionality on guard dashboard works correctly including validation of acceptable image formats and handling of capture errors.",
+    "category": "ui",
+    "priority": "Medium",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Login as guard and navigate to add visitor form with camera capture component."
+      },
+      {
+        "type": "action",
+        "description": "Capture visitor photo using camera component."
+      },
+      {
+        "type": "assertion",
+        "description": "Captured photo is previewed correctly before submission."
+      },
+      {
+        "type": "action",
+        "description": "Attempt to upload an invalid image file format."
+      },
+      {
+        "type": "assertion",
+        "description": "System displays appropriate validation error and blocks submission."
+      },
+      {
+        "type": "action",
+        "description": "Simulate camera error or permission denial."
+      },
+      {
+        "type": "assertion",
+        "description": "User is informed and given fallback options."
+      }
+    ]
+  },
+  {
+    "id": "TC014",
+    "title": "Resident Visitor PIN - Access Window Boundary Checks",
+    "description": "Verify visitor PIN validation strictly respects allowed days and time windows including exact boundaries to accept or reject entry.",
+    "category": "functional",
+    "priority": "Medium",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Resident creates a PIN with strict access window (e.g. 9:00 AM to 5:00 PM on weekdays)."
+      },
+      {
+        "type": "action",
+        "description": "Guard validates PIN exactly at start boundary (9:00 AM) on allowed day."
+      },
+      {
+        "type": "assertion",
+        "description": "PIN validation succeeds."
+      },
+      {
+        "type": "action",
+        "description": "Guard validates PIN exactly at end boundary (5:00 PM) on allowed day."
+      },
+      {
+        "type": "assertion",
+        "description": "System accepts or rejects entry consistent with policy (verify system design on inclusivity of boundaries)."
+      },
+      {
+        "type": "action",
+        "description": "Guard validates PIN one minute before start or after end time."
+      },
+      {
+        "type": "assertion",
+        "description": "PIN validation is rejected."
+      },
+      {
+        "type": "action",
+        "description": "Guard validates PIN on disallowed day (e.g. weekend)."
+      },
+      {
+        "type": "assertion",
+        "description": "Entry is denied."
+      }
+    ]
+  },
+  {
+    "id": "TC015",
+    "title": "Notification Template Content and Channel Fallback",
+    "description": "Verify notification system sends accurate and contextually correct content in templates for push, SMS, and email, and falls back correctly to secondary channels upon failure.",
+    "category": "functional",
+    "priority": "Medium",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Trigger visitor approval request notification."
+      },
+      {
+        "type": "assertion",
+        "description": "Push notification is sent with correct text and resident details."
+      },
+      {
+        "type": "action",
+        "description": "Simulate push notification failure (e.g. device unreachable)."
+      },
+      {
+        "type": "assertion",
+        "description": "System automatically sends SMS with matching content."
+      },
+      {
+        "type": "action",
+        "description": "Simulate SMS failure."
+      },
+      {
+        "type": "assertion",
+        "description": "System sends email as final fallback with correct information."
+      }
+    ]
+  },
+  {
+    "id": "TC016",
+    "title": "Guard Dashboard - Visitor Check-in and Check-out Error Handling",
+    "description": "Verify guard dashboard handles errors gracefully when registering visitor entry or exit with invalid data, server errors or offline conditions.",
+    "category": "error handling",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Login as guard and attempt to register visitor check-in with incomplete data."
+      },
+      {
+        "type": "assertion",
+        "description": "System displays validation errors and prevents submission."
+      },
+      {
+        "type": "action",
+        "description": "Simulate server error during visitor check-in."
+      },
+      {
+        "type": "assertion",
+        "description": "Error message is displayed, and operation can be retried."
+      },
+      {
+        "type": "action",
+        "description": "Simulate offline mode and attempt check-out."
+      },
+      {
+        "type": "assertion",
+        "description": "Check-out data is queued locally with offline flag and user is informed."
+      }
+    ]
+  }
+]

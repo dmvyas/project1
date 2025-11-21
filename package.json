@@ -1,0 +1,15 @@
+{
+  "name": "suraksha-root",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "start": "npm run client:start",
+    "build": "npm run client:build",
+    "client:start": "npm --prefix \"./Suraksha \u2013 Smart Society Security Management System\" start",
+    "client:build": "npm --prefix \"./Suraksha \u2013 Smart Society Security Management System\" run build",
+    "client:install": "npm --prefix \"./Suraksha \u2013 Smart Society Security Management System\" install",
+    "server:start": "npm --prefix ./server start",
+    "server:dev": "npm --prefix ./server run dev",
+    "server:install": "npm --prefix ./server install"
+  }
+}
